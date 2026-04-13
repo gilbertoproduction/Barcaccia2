@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the application",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin"] }
+      },
+      "required": ["username", "role"]
+    },
+    "Prediction": {
+      "title": "Prediction",
+      "description": "A daily asset prediction",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "assetId": { "type": "string" },
+        "prediction": { "type": "string", "enum": ["up", "down", "neutral"] },
+        "date": { "type": "string", "format": "date" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "assetId", "prediction", "date", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/predictions/{predictionId}": {
+      "schema": "Prediction",
+      "description": "Asset predictions"
+    }
+  }
+}

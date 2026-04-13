@@ -1,0 +1,5 @@
+{
+  "name": "Asset Predictor",
+  "description": "A collaborative platform for daily asset price predictions and historical archive tracking.",
+  "requestFramePermissions": []
+}

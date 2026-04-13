@@ -1,0 +1,68 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId} (Firebase Auth UID)
+// Fields:
+//   - username: string (required)
+//   - role: string (required, 'user' or 'admin')
+//
+// Collection: predictions
+// Document ID: {predictionId} (Auto-generated or composite)
+// Fields:
+//   - userId: string (required)
+//   - username: string (required)
+//   - assetId: string (required)
+//   - prediction: string (required, 'up', 'down', 'neutral')
+//   - date: string (required, YYYY-MM-DD)
+//   - timestamp: timestamp (required)
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['username', 'role']) &&
+             data.username is string && data.username.size() > 0 && data.username.size() < 50 &&
+             data.role in ['user', 'admin'];
+    }
+
+    function isValidPrediction(data) {
+      return data.keys().hasAll(['userId', 'username', 'assetId', 'prediction', 'date', 'timestamp']) &&
+             data.userId == request.auth.uid &&
+             data.username is string &&
+             data.assetId is string &&
+             data.prediction in ['up', 'down', 'neutral'] &&
+             data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.timestamp is timestamp;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    match /predictions/{predictionId} {
+      allow read, create: if true;
+      allow update, delete: if false;
+    }
+  }
+}
